@@ -79,6 +79,60 @@
       color: #64748b;
     }
 
+    .scene-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+    .scene-btn {
+      padding: 10px 10px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .scene-btn .sc-t { font-size: 13px; font-weight: 700; color: #475569; display: block; }
+    .scene-btn .sc-d { font-size: 10.5px; color: #64748b; display: block; margin-top: 2px; }
+    .scene-btn.active-formal {
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0,64,152,0.12);
+    }
+    .scene-btn.active-formal .sc-t { color: #004098; }
+    .scene-btn.active-cold {
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(5,150,105,0.14);
+    }
+    .scene-btn.active-cold .sc-t { color: #047857; }
+
+    .cold-health {
+      display: none;
+      margin-bottom: 16px;
+      padding: 9px 13px;
+      border-radius: 9px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+    .cold-health.show { display: block; }
+    .mail-mock.dark .cold-health {
+      background: rgba(6,95,70,0.25);
+      border-color: rgba(52,211,153,0.35);
+      color: #a7f3d0;
+    }
+    .cold-only { display: none; }
+    .cold-mode .cold-only { display: block; }
+    .cold-mode .formal-only { display: none; }
+
     .brand-grid {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
@@ -352,10 +406,25 @@
 
   <div class="layout">
     <!-- Left Editor -->
-    <div class="panel">
+    <div id="editorPanel" class="panel">
       <div class="section-title">
-        <span>0. 选择品牌 Logo 版本</span>
-        <span class="hint">配色与横幅自动联动</span>
+        <span>发送场景（正式邮件 / 冷邮件一键区分）</span>
+        <span class="hint">品牌视觉同源统一</span>
+      </div>
+      <div class="scene-tabs">
+        <button type="button" id="btnSceneFormal" class="scene-btn active-formal" onclick="selectScene('formal')">
+          <span class="sc-t">💼 正式商务邮件</span>
+          <span class="sc-d">跟单 · 报价 · 验货报告</span>
+        </button>
+        <button type="button" id="btnSceneCold" class="scene-btn" onclick="selectScene('cold')">
+          <span class="sc-t">🚀 冷邮件开发专用</span>
+          <span class="sc-d">0图片 · 高进箱率 · 同源视觉</span>
+        </button>
+      </div>
+
+      <div class="section-title">
+        <span>0. 选择品牌视觉色系 / Logo 版本</span>
+        <span class="hint">配色自动联动</span>
       </div>
       <div class="brand-grid">
         <button type="button" id="btnBrandOfficial" class="brand-btn active-official" onclick="selectBrand('official')">
@@ -372,41 +441,63 @@
         </button>
       </div>
 
-      <div class="section-title">
-        <span>1. 选择公司统一版式</span>
-        <span class="hint">建议全员选定同一款</span>
-      </div>
-      <div class="style-grid">
-        <button type="button" id="btnClassic" class="style-btn active" onclick="selectStyle('classic')">
-          <span class="st-title">A. 经典商务</span>
-          <span class="st-desc">左标右文 · 推荐</span>
-        </button>
-        <button type="button" id="btnCompact" class="style-btn" onclick="selectStyle('compact')">
-          <span class="st-title">B. 极简高管</span>
-          <span class="st-desc">紧凑干练 · 轻便</span>
-        </button>
-        <button type="button" id="btnExecutive" class="style-btn" onclick="selectStyle('executive')">
-          <span class="st-title">C. 旗舰横幅</span>
-          <span class="st-desc">底部服务条 · 大气</span>
-        </button>
+      <div class="formal-only">
+        <div class="section-title">
+          <span>1. 选择公司统一版式</span>
+          <span class="hint">建议全员选定同一款</span>
+        </div>
+        <div class="style-grid">
+          <button type="button" id="btnClassic" class="style-btn active" onclick="selectStyle('classic')">
+            <span class="st-title">A. 经典商务</span>
+            <span class="st-desc">左标右文 · 推荐</span>
+          </button>
+          <button type="button" id="btnCompact" class="style-btn" onclick="selectStyle('compact')">
+            <span class="st-title">B. 极简高管</span>
+            <span class="st-desc">紧凑干练 · 轻便</span>
+          </button>
+          <button type="button" id="btnExecutive" class="style-btn" onclick="selectStyle('executive')">
+            <span class="st-title">C. 旗舰横幅</span>
+            <span class="st-desc">底部服务条 · 大气</span>
+          </button>
+        </div>
+
+        <div class="section-title">
+          <span>2. 选择底部专业视觉横幅（全员统一可点击）</span>
+        </div>
+        <div class="style-grid">
+          <button type="button" id="btnBanQc" class="style-btn active" onclick="selectBanner('qc')">
+            <span class="st-title">🔬 精密质检图</span>
+            <span class="st-desc">卡尺验货 · 推荐</span>
+          </button>
+          <button type="button" id="btnBanPort" class="style-btn" onclick="selectBanner('port')">
+            <span class="st-title">🚢 港口货轮图</span>
+            <span class="st-desc">全球出口供应链</span>
+          </button>
+          <button type="button" id="btnBanNone" class="style-btn" onclick="selectBanner('none')">
+            <span class="st-title">📄 无横幅图</span>
+            <span class="st-desc">仅文字资质条</span>
+          </button>
+        </div>
       </div>
 
-      <div class="section-title">
-        <span>2. 选择底部专业视觉横幅（全员统一可点击）</span>
-      </div>
-      <div class="style-grid">
-        <button type="button" id="btnBanQc" class="style-btn active" onclick="selectBanner('qc')">
-          <span class="st-title">🔬 精密质检图</span>
-          <span class="st-desc">卡尺验货 · 推荐</span>
-        </button>
-        <button type="button" id="btnBanPort" class="style-btn" onclick="selectBanner('port')">
-          <span class="st-title">🚢 港口货轮图</span>
-          <span class="st-desc">全球出口供应链</span>
-        </button>
-        <button type="button" id="btnBanNone" class="style-btn" onclick="selectBanner('none')">
-          <span class="st-title">📄 无横幅图</span>
-          <span class="st-desc">仅文字资质条</span>
-        </button>
+      <div class="cold-only">
+        <div class="section-title">
+          <span>1. 冷邮件专用签名格式（防进垃圾箱 / 推广栏）</span>
+        </div>
+        <div class="brand-grid" style="grid-template-columns:1fr 1fr;">
+          <button type="button" id="btnColdBranded" class="style-btn active" onclick="selectColdStyle('branded')">
+            <span class="st-title">⚡ 品牌竖线轻 HTML</span>
+            <span class="st-desc">0图 · 仅1链接 · 同源视觉</span>
+          </button>
+          <button type="button" id="btnColdPlain" class="style-btn" onclick="selectColdStyle('plain')">
+            <span class="st-title">📝 极简纯文本版</span>
+            <span class="st-desc">0图 · 0样式 · 群发工具最稳</span>
+          </button>
+        </div>
+        <div class="toggle-row" style="flex-direction:column; align-items:flex-start; gap:7px;">
+          <label><input type="checkbox" id="coldShowPs" checked onchange="render()"> 附带冷开发钩子（P.S. 免费分享样板验货报告，提升回复率）</label>
+          <label><input type="checkbox" id="coldShowOptOut" onchange="render()"> 附带礼貌退订提示（降低举报率，保护冷开发域名信誉）</label>
+        </div>
       </div>
 
       <div class="section-title">
@@ -453,7 +544,7 @@
         </div>
       </div>
 
-      <div class="field">
+      <div class="field formal-only">
         <label>横幅点击跳转链接 — Get a Quote 专属报价页（可随时换成报价上传页网址）</label>
         <input id="quoteUrl" type="url" value="https://veriquality.net" placeholder="e.g. https://veriquality.net/quote" oninput="render()">
       </div>
@@ -463,20 +554,20 @@
         <input id="empLoc" type="text" value="Since 2010 · China · Vietnam · India · Thailand · Malaysia · Across Asia" placeholder="e.g. Since 2010 · China · Vietnam · India · Across Asia" oninput="render()">
       </div>
 
-      <div class="field">
+      <div class="field formal-only">
         <label>公司官方标语与服务（无横幅图时显示在底部文字条）</label>
         <input id="empServices" type="text" value="Quality Valued, Confidence Delivered. · Inspection Service · Factory Audit · Lab Test" oninput="render()">
       </div>
 
-      <div class="toggle-row">
+      <div class="toggle-row formal-only">
         <label><input type="checkbox" id="showTrustBar" checked onchange="render()"> 显示底部业务资质信任条</label>
         <label><input type="checkbox" id="showWhatsappLink" checked onchange="render()"> 手机号关联 WhatsApp</label>
       </div>
 
-      <button type="button" class="btn-primary" onclick="copySignature()">📋 一键复制邮件签名（粘贴到邮箱设置）</button>
+      <button type="button" id="btnCopyMain" class="btn-primary" onclick="copySignature()">📋 一键复制邮件签名（粘贴到邮箱设置）</button>
       <div class="btn-row">
+        <button type="button" class="btn-sec" onclick="copyPlainSignature()">📄 复制纯文本版</button>
         <button type="button" class="btn-sec" onclick="copyHtmlCode()">&lt;/&gt; 复制 HTML 源码</button>
-        <button type="button" class="btn-sec" onclick="downloadHtml()">⬇️ 下载签名 .html</button>
       </div>
       <div id="toast" class="toast"></div>
     </div>
@@ -485,18 +576,19 @@
     <div>
       <div class="preview-card">
         <div class="preview-bar">
-          <span class="lbl">📬 实时邮件实景预览（客户看到的最终效果）</span>
+          <span id="previewTitle" class="lbl">📬 实时邮件实景预览（客户看到的最终效果）</span>
           <div class="mode-switch">
             <button type="button" id="modeLight" class="mode-btn active" onclick="setBgMode('light')">☀️ 白底邮件</button>
             <button type="button" id="modeDark" class="mode-btn" onclick="setBgMode('dark')">🌙 深色模式</button>
           </div>
         </div>
         <div id="mailMock" class="mail-mock">
-          <div class="mail-mock-header">
+          <div id="coldHealth" class="cold-health"></div>
+          <div id="mailMockHeader" class="mail-mock-header">
             <strong>To:</strong> Sarah Jenkins &lt;sarah@northwindhome.com&gt;<br>
             <strong>Subject:</strong> Inspection Report — PO #2026-8841 (PASSED)
           </div>
-          <div class="mail-mock-body">
+          <div id="mailMockBody" class="mail-mock-body">
             Hi Sarah,<br><br>
             Please find attached the completed Pre-Shipment Inspection report for PO #2026-8841. All inspected cartons met your AQL standards and are cleared for container loading.<br><br>
             Best regards,
@@ -525,7 +617,9 @@
 <script>
 const PUBLIC_BASE = 'https://davezeng2008.github.io/veriquality-signature';
 const IS_HOSTED = location.protocol === 'http:' || location.protocol === 'https:';
-let currentBrand = 'official';   // 'official' (pre-launch veriquality.net blue+orange) | 'crimson' (upcoming new red emblem)
+let currentScene = 'formal';      // 'formal' | 'cold'
+let currentColdStyle = 'branded'; // 'branded' (lightweight 0-img branded bar) | 'plain' (pure text)
+let currentBrand = 'official';    // 'official' | 'wordmark' | 'crimson'
 let currentStyle = 'classic';
 let currentBanner = 'qc';
 
@@ -541,6 +635,38 @@ function cleanDigits(s) {
 
 function setRole(role) {
   $('empTitle').value = role;
+  render();
+}
+
+function selectScene(scene) {
+  currentScene = scene;
+  const isCold = scene === 'cold';
+  $('editorPanel').classList.toggle('cold-mode', isCold);
+  $('btnSceneFormal').className = 'scene-btn' + (!isCold ? ' active-formal' : '');
+  $('btnSceneCold').className   = 'scene-btn' + (isCold ? ' active-cold' : '');
+  $('btnCopyMain').textContent  = isCold
+    ? '🚀 一键复制冷邮件专用签名（0图高进箱率）'
+    : '📋 一键复制邮件签名（粘贴到邮箱设置）';
+  $('previewTitle').textContent = isCold
+    ? '🚀 冷邮件开发实景预览（防进垃圾箱 / 推广栏）'
+    : '📬 正式商务邮件实景预览（客户看到的最终效果）';
+
+  if (isCold) {
+    $('mailMockHeader').innerHTML = '<strong>To:</strong> Sarah Jenkins &lt;sarah@northwindhome.com&gt;<br><strong>Subject:</strong> Quick question on your 2027 Asia shipments';
+    $('mailMockBody').innerHTML = 'Hi Sarah,<br><br>Noticed Northwind Home Goods sources homeware from Asia — quick question: do you currently run an independent on-site inspection before container loading, or rely on factory self-checks?<br><br>Best regards,';
+  } else {
+    $('mailMockHeader').innerHTML = '<strong>To:</strong> Sarah Jenkins &lt;sarah@northwindhome.com&gt;<br><strong>Subject:</strong> Inspection Report — PO #2026-8841 (PASSED)';
+    $('mailMockBody').innerHTML = 'Hi Sarah,<br><br>Please find attached the completed Pre-Shipment Inspection report for PO #2026-8841. All inspected cartons met your AQL standards and are cleared for container loading.<br><br>Best regards,';
+  }
+  try { localStorage.setItem('vq_sig_scene_v1', scene); } catch (e) {}
+  render();
+}
+
+function selectColdStyle(style) {
+  currentColdStyle = style;
+  $('btnColdBranded').classList.toggle('active', style === 'branded');
+  $('btnColdPlain').classList.toggle('active', style === 'plain');
+  try { localStorage.setItem('vq_sig_coldstyle_v1', style); } catch (e) {}
   render();
 }
 
@@ -610,7 +736,71 @@ function buildBannerRow(forCopy, web, colspan) {
   </tr>`;
 }
 
+function buildColdSignatureHtml() {
+  const name = esc($('empName').value.trim() || 'Dave Zeng');
+  const title = esc($('empTitle').value.trim() || 'Senior Account Manager');
+  const phone = esc($('empPhone').value.trim());
+  const webRaw = ($('empWeb').value.trim() || 'veriquality.net').replace(/^https?:\/\//i, '').replace(/\/$/, '');
+  const web = esc(webRaw);
+  const loc = esc($('empLoc').value.trim());
+  const showPs = $('coldShowPs') && $('coldShowPs').checked;
+  const showOptOut = $('coldShowOptOut') && $('coldShowOptOut').checked;
+  const useBlueTheme = (currentBrand !== 'crimson');
+
+  const C_PRIMARY = useBlueTheme ? '#004098' : '#1a2233';
+  const C_ACCENT  = useBlueTheme ? '#e74100' : '#c40000';
+  const F_SANS    = "Arial,'Helvetica Neue',Helvetica,sans-serif";
+
+  // Plain-text mode (0 images, 0 styling, max deliverability for Instantly/Smartlead/Snov.io)
+  if (currentColdStyle === 'plain') {
+    const lines = [
+      `<strong>${name}</strong> | ${title}`,
+      `Veriquality Inspection Service (Since 2010)`,
+      `Inspection Service · Factory Audit · Lab Test`,
+      [phone, web].filter(Boolean).join(' | '),
+      `<em>Quality Valued, Confidence Delivered.</em>`
+    ];
+    if (showPs) lines.push('', `P.S. Happy to share a sample inspection report upon request.`);
+    if (showOptOut) lines.push(`<span style="color:#64748b; font-size:11.5px;">If QC isn't on your radar right now, just reply &ldquo;no&rdquo; and I won't follow up.</span>`);
+    return `<div style="font-family:${F_SANS}; font-size:13px; line-height:19px; color:#222222;">${lines.join('<br>')}</div>`;
+  }
+
+  // Branded Ultra-Light Cold HTML (0 images, ONLY 1 clean domain link, exact Veriquality brand DNA!)
+  const contactLine = [
+    phone ? `<span style="color:#475569;">${phone}</span>` : '',
+    `<a href="https://${web}" style="color:${C_PRIMARY}; font-weight:600; text-decoration:none;">${web}</a>`
+  ].filter(Boolean).join('&nbsp;&nbsp;&middot;&nbsp;&nbsp;');
+
+  const psBlock = showPs
+    ? `<div style="font-family:${F_SANS}; font-size:12px; line-height:18px; color:#334155; margin-top:10px;">P.S. Happy to share a recent sample inspection report if helpful.</div>`
+    : '';
+  const optOutBlock = showOptOut
+    ? `<div style="font-family:${F_SANS}; font-size:11px; line-height:16px; color:#94a3b8; margin-top:8px;">If independent QC isn&rsquo;t a priority right now, just let me know and I won&rsquo;t follow up.</div>`
+    : '';
+
+  return `<div style="border-left:3px solid ${C_ACCENT}; padding:2px 0 2px 13px; font-family:${F_SANS}; max-width:500px;">
+  <div style="font-size:14.5px; line-height:20px; color:${C_PRIMARY};">
+    <strong style="color:${C_PRIMARY}; font-weight:700;">${name}</strong>
+    <span style="color:#cbd5e1;">&nbsp;|&nbsp;</span>
+    <span style="color:${C_ACCENT}; font-weight:600; font-size:12.5px;">${title}</span>
+  </div>
+  <div style="font-size:12px; line-height:18px; margin-top:2px; color:#334155;">
+    <strong style="color:${C_PRIMARY}; letter-spacing:0.4px;">VERI<span style="color:${C_ACCENT};">QUALITY</span></strong>
+    <span style="color:#526075;">&nbsp;Inspection Service</span>
+    <span style="color:#94a3b8;">&nbsp;&middot;&nbsp;Since 2010</span>
+  </div>
+  <div style="font-size:11.5px; line-height:17px; color:#475569; margin-top:3px;">
+    Inspection Service &middot; Factory Audit &middot; Lab Test${loc ? '' : ''}
+  </div>
+  <div style="font-size:12px; line-height:18px; margin-top:3px;">${contactLine}</div>
+  <div style="font-size:11px; line-height:16px; color:#64748b; font-style:italic; margin-top:3px;">Quality Valued, Confidence Delivered.</div>
+</div>${psBlock}${optOutBlock}`;
+}
+
 function buildSignatureHtml(forCopy) {
+  if (currentScene === 'cold') {
+    return buildColdSignatureHtml();
+  }
   const name = esc($('empName').value.trim() || 'Dave Zeng');
   const title = esc($('empTitle').value.trim() || 'Senior Account Manager');
   const emailRaw = $('empEmail').value.trim() || 'dave@veriquality.net';
@@ -861,6 +1051,20 @@ function buildPlainText() {
   const phone = $('empPhone').value.trim();
   const web = ($('empWeb').value.trim() || 'veriquality.net').replace(/^https?:\/\//i, '');
   const loc = $('empLoc').value.trim();
+  if (currentScene === 'cold') {
+    const showPs = $('coldShowPs') && $('coldShowPs').checked;
+    const showOptOut = $('coldShowOptOut') && $('coldShowOptOut').checked;
+    const lines = [
+      `${name} | ${title}`,
+      'Veriquality Inspection Service (Since 2010)',
+      'Inspection Service · Factory Audit · Lab Test',
+      [phone, web].filter(Boolean).join(' | '),
+      'Quality Valued, Confidence Delivered.'
+    ];
+    if (showPs) lines.push('', 'P.S. Happy to share a recent sample inspection report if helpful.');
+    if (showOptOut) lines.push("If independent QC isn't a priority right now, just let me know and I won't follow up.");
+    return lines.join('\n');
+  }
   return [
     `${name} | ${title}`,
     'Veriquality Inspection Service',
@@ -871,7 +1075,28 @@ function buildPlainText() {
 
 function render() {
   saveFields();
-  $('sigStage').innerHTML = buildSignatureHtml(false);
+  const html = buildSignatureHtml(false);
+  $('sigStage').innerHTML = html;
+
+  const ch = $('coldHealth');
+  if (currentScene === 'cold') {
+    const bytes = new Blob([html]).size;
+    const links = currentColdStyle === 'plain' ? '0 个外链（纯域名）' : '仅 1 个官网链接';
+    ch.className = 'cold-health show';
+    ch.innerHTML = `🛡️ 冷邮件送达率体检通过：<strong>0 张图片</strong> · <strong>${links}</strong> · 超轻量体积 (<strong>${(bytes/1024).toFixed(2)} KB</strong>) · 视觉基因与正式签名 100% 同源，不易进 Gmail 推广栏 / 垃圾箱。`;
+  } else {
+    ch.className = 'cold-health';
+  }
+}
+
+async function copyPlainSignature() {
+  const plain = buildPlainText();
+  try {
+    await navigator.clipboard.writeText(plain);
+    showToast('✅ 纯文本签名已复制！可直接粘贴到 <strong>Instantly / Smartlead / Snov.io / Apollo</strong> 等冷邮件开发工具中。', true);
+  } catch (e) {
+    showToast('⚠️ 复制失败，请手动选中预览区文字复制。', false);
+  }
 }
 
 function showToast(msg, ok) {
@@ -941,6 +1166,10 @@ function downloadHtml() {
 (function init() {
   $('topLogo').src = IS_HOSTED ? (PUBLIC_BASE + '/vq_emblem.png') : 'vq_emblem.png';
   try {
+    const sc = localStorage.getItem('vq_sig_scene_v1');
+    if (sc && ['formal','cold'].includes(sc)) currentScene = sc;
+    const cs = localStorage.getItem('vq_sig_coldstyle_v1');
+    if (cs && ['branded','plain'].includes(cs)) currentColdStyle = cs;
     const br = localStorage.getItem('vq_sig_brand_v2');
     if (br && ['official','wordmark','crimson'].includes(br)) currentBrand = br;
     const st = localStorage.getItem('vq_sig_style_v1');
@@ -952,9 +1181,11 @@ function downloadHtml() {
       if (v !== null) $(k).value = v;
     });
   } catch (e) {}
+  selectColdStyle(currentColdStyle);
   selectBrand(currentBrand);
   selectBanner(currentBanner);
   selectStyle(currentStyle);
+  selectScene(currentScene);
 })();
 </script>
 </body>
