@@ -854,10 +854,10 @@ function buildColdSignatureHtml() {
     return `<div style="font-family:${F_SANS}; font-size:13px; line-height:19px; color:#222222;">${lines.join('<br>')}</div>`;
   }
 
-  // Branded Ultra-Light Cold HTML (0 images, ONLY 1 clean domain link, exact Veriquality brand DNA!)
+  // Branded Ultra-Light Cold HTML (0 images, ONLY 1 clean domain link, restrained 2-color brand DNA!)
   const contactLine = [
-    phone ? `<span style="color:#475569;"><strong style="color:${C_ACCENT};">M:</strong> ${phone}</span>` : '',
-    wa ? `<span style="color:#475569;"><strong style="color:${C_ACCENT};">WA:</strong> ${wa}</span>` : '',
+    phone ? `<span style="color:#475569;"><span style="color:#64748b; font-weight:600;">M:</span> ${phone}</span>` : '',
+    wa ? `<span style="color:#475569;"><span style="color:#64748b; font-weight:600;">WA:</span> ${wa}</span>` : '',
     `<a href="https://${web}" style="color:${C_PRIMARY}; font-weight:600; text-decoration:none;">${web}</a>`
   ].filter(Boolean).join('&nbsp;&nbsp;&middot;&nbsp;&nbsp;');
 
@@ -944,21 +944,26 @@ function buildSignatureHtml(forCopy) {
     ? `<span style="white-space:nowrap;"><a href="${linkedin}" style="color:${C_PRIMARY}; font-weight:600; text-decoration:none;"><img src="${esc(liIconSrc)}" width="14" height="14" alt="LinkedIn" style="display:inline-block; width:14px; height:14px; border:0; outline:none; vertical-align:-2.5px; margin-right:4px;">LinkedIn</a></span>`
     : '';
 
+  // Restrained 2-Color Executive Label Style (Neutral Slate-Gray labels -> Zero rainbow clutter!)
+  const C_LABEL = '#64748b';
+  const lbl = (t) => `<span style="color:${C_LABEL}; font-weight:600; font-size:11px;">${t}</span>`;
+
   // =========================================================================
   // STYLE A: Classic Corporate Split (Left Brand Logo + Vertical Accent Bar)
   // =========================================================================
   if (currentStyle === 'classic') {
     const row1Items = [];
-    if (phone) row1Items.push(`<span style="white-space:nowrap;"><span style="color:${C_ACCENT}; font-weight:700; font-size:11px;">M:</span>&nbsp;${phoneHtml}</span>`);
-    if (wa) row1Items.push(`<span style="white-space:nowrap;"><span style="color:#15803d; font-weight:700; font-size:11px;">WA:</span>&nbsp;${waHtml}</span>`);
+    if (phone) row1Items.push(`<span style="white-space:nowrap;">${lbl('M:')}&nbsp;${phoneHtml}</span>`);
+    if (wa) row1Items.push(`<span style="white-space:nowrap;">${lbl('WA:')}&nbsp;${waHtml}</span>`);
 
     const row2Items = [];
-    if (email) row2Items.push(`<span style="white-space:nowrap;"><span style="color:${C_ACCENT}; font-weight:700; font-size:11px;">E:</span>&nbsp;<a href="mailto:${email}" style="color:#334155; text-decoration:none;">${email}</a></span>`);
-    if (email2) row2Items.push(`<span style="white-space:nowrap;"><span style="color:${C_ACCENT}; font-weight:700; font-size:11px;">E:</span>&nbsp;<a href="mailto:${email2}" style="color:#334155; text-decoration:none;">${email2}</a></span>`);
+    if (email) row2Items.push(`<span style="white-space:nowrap;">${lbl('E:')}&nbsp;<a href="mailto:${email}" style="color:#334155; text-decoration:none;">${email}</a></span>`);
+    if (email2) row2Items.push(`<span style="white-space:nowrap;">${lbl('E:')}&nbsp;<a href="mailto:${email2}" style="color:#334155; text-decoration:none;">${email2}</a></span>`);
+    else if (wechat) row2Items.push(`<span style="white-space:nowrap;">${lbl('WeChat:')}&nbsp;<span style="color:#334155;">${wechat}</span></span>`);
 
     const row3Items = [];
-    if (web) row3Items.push(`<span style="white-space:nowrap;"><span style="color:${C_ACCENT}; font-weight:700; font-size:11px;">W:</span>&nbsp;<a href="https://${web}" style="color:${C_PRIMARY}; font-weight:600; text-decoration:none;">${web}</a></span>`);
-    if (wechat) row3Items.push(`<span style="white-space:nowrap;"><span style="color:${C_ACCENT}; font-weight:700; font-size:11px;">WeChat:</span>&nbsp;<span style="color:#334155;">${wechat}</span></span>`);
+    if (web) row3Items.push(`<span style="white-space:nowrap;">${lbl('W:')}&nbsp;<a href="https://${web}" style="color:${C_PRIMARY}; font-weight:600; text-decoration:none;">${web}</a></span>`);
+    if (email2 && wechat) row3Items.push(`<span style="white-space:nowrap;">${lbl('WeChat:')}&nbsp;<span style="color:#334155;">${wechat}</span></span>`);
     if (liHtml) row3Items.push(liHtml);
 
     // If only 1 email and no wechat/linkedin, tuck W cleanly onto row 2 for ultra-compact symmetry
@@ -1030,15 +1035,22 @@ function buildSignatureHtml(forCopy) {
   // =========================================================================
   if (currentStyle === 'compact') {
     const bRow1 = [];
-    if (phone) bRow1.push(`<span style="white-space:nowrap;"><span style="color:${C_ACCENT}; font-weight:700; font-size:11px;">M:</span>&nbsp;${phoneHtml}</span>`);
-    if (wa) bRow1.push(`<span style="white-space:nowrap;"><span style="color:#15803d; font-weight:700; font-size:11px;">WA:</span>&nbsp;${waHtml}</span>`);
-    if (wechat) bRow1.push(`<span style="white-space:nowrap;"><span style="color:${C_ACCENT}; font-weight:700; font-size:11px;">WeChat:</span>&nbsp;<span style="color:#475569;">${wechat}</span></span>`);
+    if (phone) bRow1.push(`<span style="white-space:nowrap;">${lbl('M:')}&nbsp;${phoneHtml}</span>`);
+    if (wa) bRow1.push(`<span style="white-space:nowrap;">${lbl('WA:')}&nbsp;${waHtml}</span>`);
 
     const bRow2 = [];
-    if (email) bRow2.push(`<span style="white-space:nowrap;"><span style="color:${C_ACCENT}; font-weight:700; font-size:11px;">E:</span>&nbsp;<a href="mailto:${email}" style="color:#334155; text-decoration:none;">${email}</a></span>`);
-    if (email2) bRow2.push(`<span style="white-space:nowrap;"><span style="color:${C_ACCENT}; font-weight:700; font-size:11px;">E:</span>&nbsp;<a href="mailto:${email2}" style="color:#334155; text-decoration:none;">${email2}</a></span>`);
-    if (web) bRow2.push(`<span style="white-space:nowrap;"><span style="color:${C_ACCENT}; font-weight:700; font-size:11px;">W:</span>&nbsp;<a href="https://${web}" style="color:${C_PRIMARY}; font-weight:600; text-decoration:none;">${web}</a></span>`);
-    if (liHtml) bRow2.push(liHtml);
+    if (email) bRow2.push(`<span style="white-space:nowrap;">${lbl('E:')}&nbsp;<a href="mailto:${email}" style="color:#334155; text-decoration:none;">${email}</a></span>`);
+    if (email2) bRow2.push(`<span style="white-space:nowrap;">${lbl('E:')}&nbsp;<a href="mailto:${email2}" style="color:#334155; text-decoration:none;">${email2}</a></span>`);
+    else if (wechat) bRow2.push(`<span style="white-space:nowrap;">${lbl('WeChat:')}&nbsp;<span style="color:#334155;">${wechat}</span></span>`);
+
+    const bRow3 = [];
+    if (web) bRow3.push(`<span style="white-space:nowrap;">${lbl('W:')}&nbsp;<a href="https://${web}" style="color:${C_PRIMARY}; font-weight:600; text-decoration:none;">${web}</a></span>`);
+    if (email2 && wechat) bRow3.push(`<span style="white-space:nowrap;">${lbl('WeChat:')}&nbsp;<span style="color:#334155;">${wechat}</span></span>`);
+    if (liHtml) bRow3.push(liHtml);
+
+    if (!email2 && !wechat && !liHtml && bRow3.length === 1) {
+      bRow2.push(bRow3.pop());
+    }
 
     const compactLogoCell = isOfficial
       ? `<td width="128" valign="middle" style="width:128px; padding:2px 14px 2px 0; vertical-align:middle;">
@@ -1074,6 +1086,7 @@ function buildSignatureHtml(forCopy) {
       </div>
       ${bRow1.length ? `<div style="font-family:${F_SANS}; font-size:12px; line-height:19px; color:#334155; margin-top:4px;">${bRow1.join('&nbsp;&nbsp;<span style="color:#cbd5e1;">|</span>&nbsp;&nbsp;')}</div>` : ''}
       ${bRow2.length ? `<div style="font-family:${F_SANS}; font-size:12px; line-height:19px; color:#334155; margin-top:1px;">${bRow2.join('&nbsp;&nbsp;<span style="color:#cbd5e1;">|</span>&nbsp;&nbsp;')}</div>` : ''}
+      ${bRow3.length ? `<div style="font-family:${F_SANS}; font-size:12px; line-height:19px; color:#334155; margin-top:1px;">${bRow3.join('&nbsp;&nbsp;<span style="color:#cbd5e1;">|</span>&nbsp;&nbsp;')}</div>` : ''}
       ${(!hasBanner && showTrust && services) ? `<div style="font-family:${F_SANS}; font-size:10.5px; line-height:16px; color:#7c8798; margin-top:4px; letter-spacing:0.2px;">${services}</div>` : ''}
     </td>
   </tr>${buildBannerRow(forCopy, web, 3)}
@@ -1084,12 +1097,12 @@ function buildSignatureHtml(forCopy) {
   // STYLE C: Executive Banner Flagship (Header + Visual Banner / Dark Strip)
   // =========================================================================
   const contactCells = [];
-  if (phone) contactCells.push(`<span style="white-space:nowrap;"><span style="color:${C_ACCENT}; font-weight:700;">M:</span>&nbsp;${phoneHtml}</span>`);
-  if (wa) contactCells.push(`<span style="white-space:nowrap;"><span style="color:#15803d; font-weight:700;">WA:</span>&nbsp;${waHtml}</span>`);
-  if (email) contactCells.push(`<span style="white-space:nowrap;"><span style="color:${C_ACCENT}; font-weight:700;">E:</span>&nbsp;<a href="mailto:${email}" style="color:#334155; text-decoration:none;">${email}</a>${email2 ? `&nbsp;/&nbsp;<a href="mailto:${email2}" style="color:#334155; text-decoration:none;">${email2}</a>` : ''}</span>`);
-  else if (email2) contactCells.push(`<span style="white-space:nowrap;"><span style="color:${C_ACCENT}; font-weight:700;">E:</span>&nbsp;<a href="mailto:${email2}" style="color:#334155; text-decoration:none;">${email2}</a></span>`);
-  if (web) contactCells.push(`<span style="white-space:nowrap;"><span style="color:${C_ACCENT}; font-weight:700;">W:</span>&nbsp;<a href="https://${web}" style="color:${C_PRIMARY}; font-weight:600; text-decoration:none;">${web}</a></span>`);
-  if (wechat) contactCells.push(`<span style="white-space:nowrap;"><span style="color:${C_ACCENT}; font-weight:700;">WeChat:</span>&nbsp;<span style="color:#334155;">${wechat}</span></span>`);
+  if (phone) contactCells.push(`<span style="white-space:nowrap;">${lbl('M:')}&nbsp;${phoneHtml}</span>`);
+  if (wa) contactCells.push(`<span style="white-space:nowrap;">${lbl('WA:')}&nbsp;${waHtml}</span>`);
+  if (email) contactCells.push(`<span style="white-space:nowrap;">${lbl('E:')}&nbsp;<a href="mailto:${email}" style="color:#334155; text-decoration:none;">${email}</a>${email2 ? `&nbsp;/&nbsp;<a href="mailto:${email2}" style="color:#334155; text-decoration:none;">${email2}</a>` : ''}</span>`);
+  else if (email2) contactCells.push(`<span style="white-space:nowrap;">${lbl('E:')}&nbsp;<a href="mailto:${email2}" style="color:#334155; text-decoration:none;">${email2}</a></span>`);
+  if (web) contactCells.push(`<span style="white-space:nowrap;">${lbl('W:')}&nbsp;<a href="https://${web}" style="color:${C_PRIMARY}; font-weight:600; text-decoration:none;">${web}</a></span>`);
+  if (wechat) contactCells.push(`<span style="white-space:nowrap;">${lbl('WeChat:')}&nbsp;<span style="color:#334155;">${wechat}</span></span>`);
   if (liHtml) contactCells.push(liHtml);
 
   const footerBar = (!hasBanner && showTrust && services) ? `
