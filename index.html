@@ -938,8 +938,10 @@ function buildSignatureHtml(forCopy) {
         ? `<a href="https://wa.me/${waDigits}" style="color:#334155; text-decoration:none;">${wa}</a>`
         : `<span style="color:#334155;">${wa}</span>`)
     : '';
+  const liIconFile = useBlueTheme ? 'vq_icon_linkedin_navy.png' : 'vq_icon_linkedin_crimson.png';
+  const liIconSrc  = (forCopy || IS_HOSTED) ? (PUBLIC_BASE + '/' + liIconFile) : liIconFile;
   const liHtml = linkedin
-    ? `<span style="white-space:nowrap;"><a href="${linkedin}" style="color:#0a66c2; font-weight:600; text-decoration:none;"><span style="display:inline-block; background-color:#0a66c2; color:#ffffff; font-weight:700; font-size:9.5px; line-height:13px; padding:0 3.5px; border-radius:2px; vertical-align:middle; margin-right:3px;">in</span>LinkedIn</a></span>`
+    ? `<span style="white-space:nowrap;"><a href="${linkedin}" style="color:${C_PRIMARY}; font-weight:600; text-decoration:none;"><img src="${esc(liIconSrc)}" width="14" height="14" alt="LinkedIn" style="display:inline-block; width:14px; height:14px; border:0; outline:none; vertical-align:-2.5px; margin-right:4px;">LinkedIn</a></span>`
     : '';
 
   // =========================================================================
