@@ -546,23 +546,38 @@
         <button type="button" class="chip" onclick="setRole('Account Manager')">Account Manager</button>
         <button type="button" class="chip" onclick="setRole('Business Development Manager')">BD Manager</button>
         <button type="button" class="chip" onclick="setRole('Operations Manager')">Operations Manager</button>
-        <button type="button" class="chip" onclick="setRole('Quality Inspection Coordinator')">QC Coordinator</button>
+        <button type="button" class="chip" onclick="setRole('Inspection Coordination Specialist')">Inspection Coordination Specialist</button>
+        <button type="button" class="chip" onclick="setRole('Marketing Specialist')">Marketing Specialist</button>
       </div>
 
       <div class="row2">
         <div class="field">
-          <label>工作邮箱 (Email)</label>
+          <label>工作邮箱 1 (Primary Email)</label>
           <input id="empEmail" type="email" value="dave@veriquality.net" placeholder="name@veriquality.net" oninput="render()">
         </div>
         <div class="field">
-          <label>手机 / WhatsApp（留空隐藏）</label>
-          <input id="empPhone" type="text" value="+86 138 0000 0000" placeholder="+86 138 xxxx xxxx" oninput="render()">
+          <label>工作邮箱 2（选填，留空隐藏）</label>
+          <input id="empEmail2" type="email" value="" placeholder="e.g. booking@veriquality.net" oninput="render()">
         </div>
       </div>
 
       <div class="row2">
         <div class="field">
-          <label>微信号 / Skype（选填，留空隐藏）</label>
+          <label>手机号码 (Mobile，留空隐藏)</label>
+          <input id="empPhone" type="text" value="+86 138 0000 0000" placeholder="+86 138 xxxx xxxx" oninput="render()">
+        </div>
+        <div class="field">
+          <label style="display:flex; justify-content:space-between; align-items:center;">
+            <span>WhatsApp 号码（自动带直聊链接）</span>
+            <button type="button" class="chip" style="padding:1px 7px; font-size:10.5px;" onclick="syncWaFromPhone()">同手机号</button>
+          </label>
+          <input id="empWhatsapp" type="text" value="+86 138 0000 0000" placeholder="留空隐藏，如 +86 138 xxxx xxxx" oninput="render()">
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>微信号 / WeChat（选填，留空隐藏）</label>
           <input id="empWechat" type="text" value="" placeholder="留空不显示" oninput="render()">
         </div>
         <div class="field">
@@ -587,8 +602,7 @@
       </div>
 
       <div class="toggle-row formal-only">
-        <label><input type="checkbox" id="showTrustBar" checked onchange="render()"> 显示底部业务资质信任条</label>
-        <label><input type="checkbox" id="showWhatsappLink" checked onchange="render()"> 手机号关联 WhatsApp</label>
+        <label><input type="checkbox" id="showTrustBar" checked onchange="render()"> 无横幅图时显示底部文字资质条</label>
       </div>
 
       <button type="button" id="btnCopyMain" class="btn-primary" onclick="copySignature()">📋 一键复制邮件签名（粘贴到邮箱设置）</button>
@@ -745,8 +759,13 @@ function setBgMode(mode) {
   $('modeDark').classList.toggle('active', mode === 'dark');
 }
 
+function syncWaFromPhone() {
+  $('empWhatsapp').value = $('empPhone').value.trim();
+  render();
+}
+
 function saveFields() {
-  const keys = ['empName','empTitle','empEmail','empPhone','empWechat','empWeb','quoteUrl','empLoc','empServices','coldHolidayNote'];
+  const keys = ['empName','empTitle','empEmail','empEmail2','empPhone','empWhatsapp','empWechat','empWeb','quoteUrl','empLoc','empServices','coldHolidayNote'];
   try {
     keys.forEach(k => localStorage.setItem('vq_sig_v3_' + k, $(k).value));
   } catch (e) {}
@@ -799,6 +818,7 @@ function buildColdSignatureHtml() {
   const name = esc($('empName').value.trim() || 'Dave Zeng');
   const title = esc($('empTitle').value.trim() || 'Senior Account Manager');
   const phone = esc($('empPhone').value.trim());
+  const wa = esc($('empWhatsapp') ? $('empWhatsapp').value.trim() : '');
   const webRaw = ($('empWeb').value.trim() || 'veriquality.net').replace(/^https?:\/\//i, '').replace(/\/$/, '');
   const web = esc(webRaw);
   const showPs = $('coldShowPs') && $('coldShowPs').checked;
@@ -812,11 +832,15 @@ function buildColdSignatureHtml() {
 
   // Plain-text mode (0 images, 0 styling, max deliverability for Instantly/Smartlead/Snov.io)
   if (currentColdStyle === 'plain') {
+    const contactParts = [];
+    if (phone) contactParts.push(`Mobile: ${phone}`);
+    if (wa) contactParts.push(`WhatsApp: ${wa}`);
+    contactParts.push(web);
     const lines = [
       `<strong>${name}</strong> | ${title}`,
       `Veriquality Inspection Service (Since 2010)`,
       `Inspection Service · Factory Audit · Lab Test`,
-      [phone, web].filter(Boolean).join(' | '),
+      contactParts.join(' | '),
       `<em>Quality Valued, Confidence Delivered.</em>`
     ];
     if (holidayNote) lines.push('', `<span style="color:#b45309;">${holidayNote}</span>`);
@@ -827,7 +851,8 @@ function buildColdSignatureHtml() {
 
   // Branded Ultra-Light Cold HTML (0 images, ONLY 1 clean domain link, exact Veriquality brand DNA!)
   const contactLine = [
-    phone ? `<span style="color:#475569;">${phone}</span>` : '',
+    phone ? `<span style="color:#475569;"><strong style="color:${C_ACCENT};">M:</strong> ${phone}</span>` : '',
+    wa ? `<span style="color:#475569;"><strong style="color:${C_ACCENT};">WA:</strong> ${wa}</span>` : '',
     `<a href="https://${web}" style="color:${C_PRIMARY}; font-weight:600; text-decoration:none;">${web}</a>`
   ].filter(Boolean).join('&nbsp;&nbsp;&middot;&nbsp;&nbsp;');
 
@@ -841,7 +866,7 @@ function buildColdSignatureHtml() {
     ? `<div style="font-family:${F_SANS}; font-size:11px; line-height:16px; color:#94a3b8; margin-top:8px;">If independent QC isn&rsquo;t a priority right now, just let me know and I won&rsquo;t follow up.</div>`
     : '';
 
-  return `<div style="border-left:3px solid ${C_ACCENT}; padding:2px 0 2px 13px; font-family:${F_SANS}; max-width:500px;">
+  return `<div style="border-left:3px solid ${C_ACCENT}; padding:2px 0 2px 13px; font-family:${F_SANS}; max-width:520px;">
   <div style="font-size:14.5px; line-height:20px; color:${C_PRIMARY};">
     <strong style="color:${C_PRIMARY}; font-weight:700;">${name}</strong>
     <span style="color:#cbd5e1;">&nbsp;|&nbsp;</span>
@@ -868,16 +893,19 @@ function buildSignatureHtml(forCopy) {
   const title = esc($('empTitle').value.trim() || 'Senior Account Manager');
   const emailRaw = $('empEmail').value.trim() || 'dave@veriquality.net';
   const email = esc(emailRaw);
+  const email2 = esc($('empEmail2') ? $('empEmail2').value.trim() : '');
   const phoneRaw = $('empPhone').value.trim();
   const phone = esc(phoneRaw);
   const phoneDigits = cleanDigits(phoneRaw);
+  const waRaw = $('empWhatsapp') ? $('empWhatsapp').value.trim() : '';
+  const wa = esc(waRaw);
+  const waDigits = cleanDigits(waRaw);
   const wechat = esc($('empWechat').value.trim());
   const webRaw = ($('empWeb').value.trim() || 'veriquality.net').replace(/^https?:\/\//i, '').replace(/\/$/, '');
   const web = esc(webRaw);
   const loc = esc($('empLoc').value.trim());
   const services = esc($('empServices').value.trim());
   const showTrust = $('showTrustBar').checked;
-  const waLink = $('showWhatsappLink').checked && phoneDigits.length >= 7;
   const hasBanner = currentBanner !== 'none';
   const isOfficial = currentBrand === 'official';
   const isWordmark = currentBrand === 'wordmark';
@@ -893,9 +921,14 @@ function buildSignatureHtml(forCopy) {
   const F_SANS    = "'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif";
 
   const phoneHtml = phone
-    ? (waLink
-        ? `<a href="https://wa.me/${phoneDigits}" style="color:#334155; text-decoration:none;">${phone}</a>`
+    ? (phoneDigits.length >= 7
+        ? `<a href="tel:+${phoneDigits}" style="color:#334155; text-decoration:none;">${phone}</a>`
         : `<span style="color:#334155;">${phone}</span>`)
+    : '';
+  const waHtml = wa
+    ? (waDigits.length >= 7
+        ? `<a href="https://wa.me/${waDigits}" style="color:#334155; text-decoration:none;">${wa}</a>`
+        : `<span style="color:#334155;">${wa}</span>`)
     : '';
 
   // =========================================================================
@@ -903,18 +936,20 @@ function buildSignatureHtml(forCopy) {
   // =========================================================================
   if (currentStyle === 'classic') {
     const row1Items = [];
-    if (phone) {
-      row1Items.push(`<span style="color:${C_ACCENT}; font-weight:700; font-size:11px;">M</span>&nbsp;${phoneHtml}`);
-    }
-    if (email) {
-      row1Items.push(`<span style="color:${C_ACCENT}; font-weight:700; font-size:11px;">E</span>&nbsp;<a href="mailto:${email}" style="color:#334155; text-decoration:none;">${email}</a>`);
-    }
+    if (phone) row1Items.push(`<span style="color:${C_ACCENT}; font-weight:700; font-size:11px;">M</span>&nbsp;${phoneHtml}`);
+    if (wa) row1Items.push(`<span style="color:#15803d; font-weight:700; font-size:11px;">WA</span>&nbsp;${waHtml}`);
+
     const row2Items = [];
-    if (web) {
-      row2Items.push(`<span style="color:${C_ACCENT}; font-weight:700; font-size:11px;">W</span>&nbsp;<a href="https://${web}" style="color:${C_PRIMARY}; font-weight:600; text-decoration:none;">${web}</a>`);
-    }
-    if (wechat) {
-      row2Items.push(`<span style="color:${C_ACCENT}; font-weight:700; font-size:11px;">ID</span>&nbsp;<span style="color:#334155;">${wechat}</span>`);
+    if (email) row2Items.push(`<span style="color:${C_ACCENT}; font-weight:700; font-size:11px;">E</span>&nbsp;<a href="mailto:${email}" style="color:#334155; text-decoration:none;">${email}</a>`);
+    if (email2) row2Items.push(`<span style="color:${C_ACCENT}; font-weight:700; font-size:11px;">E</span>&nbsp;<a href="mailto:${email2}" style="color:#334155; text-decoration:none;">${email2}</a>`);
+
+    const row3Items = [];
+    if (web) row3Items.push(`<span style="color:${C_ACCENT}; font-weight:700; font-size:11px;">W</span>&nbsp;<a href="https://${web}" style="color:${C_PRIMARY}; font-weight:600; text-decoration:none;">${web}</a>`);
+    if (wechat) row3Items.push(`<span style="color:${C_ACCENT}; font-weight:700; font-size:11px;">WeChat</span>&nbsp;<span style="color:#334155;">${wechat}</span>`);
+
+    // If only 1 email and no wechat, put W cleanly right next to E on row 2 for ultra-compact symmetry!
+    if (!email2 && !wechat && row3Items.length === 1) {
+      row2Items.push(row3Items.pop());
     }
 
     const trustHtml = (!hasBanner && showTrust && services) ? `
@@ -969,6 +1004,7 @@ function buildSignatureHtml(forCopy) {
       <div style="height:8px; line-height:8px; font-size:0;">&nbsp;</div>
       ${row1Items.length ? `<div style="font-family:${F_SANS}; font-size:12px; line-height:19px; color:#334155;">${row1Items.join('&nbsp;&nbsp;&nbsp;<span style="color:#cbd5e1;">|</span>&nbsp;&nbsp;&nbsp;')}</div>` : ''}
       ${row2Items.length ? `<div style="font-family:${F_SANS}; font-size:12px; line-height:19px; color:#334155;">${row2Items.join('&nbsp;&nbsp;&nbsp;<span style="color:#cbd5e1;">|</span>&nbsp;&nbsp;&nbsp;')}</div>` : ''}
+      ${row3Items.length ? `<div style="font-family:${F_SANS}; font-size:12px; line-height:19px; color:#334155;">${row3Items.join('&nbsp;&nbsp;&nbsp;<span style="color:#cbd5e1;">|</span>&nbsp;&nbsp;&nbsp;')}</div>` : ''}
       ${loc ? `<div style="font-family:${F_SANS}; font-size:11px; line-height:17px; color:#64748b; margin-top:2px;">${loc}</div>` : ''}
     </td>
   </tr>${trustHtml}${buildBannerRow(forCopy, web, 3)}
@@ -980,8 +1016,10 @@ function buildSignatureHtml(forCopy) {
   // =========================================================================
   if (currentStyle === 'compact') {
     const parts = [];
-    if (phone) parts.push(phoneHtml);
+    if (phone) parts.push(`<span style="color:${C_ACCENT}; font-weight:700; font-size:11px;">M:</span> ${phoneHtml}`);
+    if (wa) parts.push(`<span style="color:#15803d; font-weight:700; font-size:11px;">WA:</span> ${waHtml}`);
     if (email) parts.push(`<a href="mailto:${email}" style="color:#334155; text-decoration:none;">${email}</a>`);
+    if (email2) parts.push(`<a href="mailto:${email2}" style="color:#334155; text-decoration:none;">${email2}</a>`);
     if (web) parts.push(`<a href="https://${web}" style="color:${C_ACCENT}; font-weight:600; text-decoration:none;">${web}</a>`);
     if (wechat) parts.push(`<span style="color:#475569;">WeChat: ${wechat}</span>`);
 
@@ -1031,9 +1069,11 @@ function buildSignatureHtml(forCopy) {
   // =========================================================================
   const contactCells = [];
   if (phone) contactCells.push(`<span style="color:${C_ACCENT}; font-weight:700;">M:</span>&nbsp;${phoneHtml}`);
-  if (email) contactCells.push(`<span style="color:${C_ACCENT}; font-weight:700;">E:</span>&nbsp;<a href="mailto:${email}" style="color:#334155; text-decoration:none;">${email}</a>`);
+  if (wa) contactCells.push(`<span style="color:#15803d; font-weight:700;">WA:</span>&nbsp;${waHtml}`);
+  if (email) contactCells.push(`<span style="color:${C_ACCENT}; font-weight:700;">E:</span>&nbsp;<a href="mailto:${email}" style="color:#334155; text-decoration:none;">${email}</a>${email2 ? `&nbsp;/&nbsp;<a href="mailto:${email2}" style="color:#334155; text-decoration:none;">${email2}</a>` : ''}`);
+  else if (email2) contactCells.push(`<span style="color:${C_ACCENT}; font-weight:700;">E:</span>&nbsp;<a href="mailto:${email2}" style="color:#334155; text-decoration:none;">${email2}</a>`);
   if (web) contactCells.push(`<span style="color:${C_ACCENT}; font-weight:700;">W:</span>&nbsp;<a href="https://${web}" style="color:${C_PRIMARY}; font-weight:600; text-decoration:none;">${web}</a>`);
-  if (wechat) contactCells.push(`<span style="color:${C_ACCENT}; font-weight:700;">ID:</span>&nbsp;<span style="color:#334155;">${wechat}</span>`);
+  if (wechat) contactCells.push(`<span style="color:${C_ACCENT}; font-weight:700;">WeChat:</span>&nbsp;<span style="color:#334155;">${wechat}</span>`);
 
   const footerBar = (!hasBanner && showTrust && services) ? `
   <tr>
@@ -1111,18 +1151,24 @@ function buildPlainText() {
   const name = $('empName').value.trim() || 'Dave Zeng';
   const title = $('empTitle').value.trim() || 'Senior Account Manager';
   const email = $('empEmail').value.trim() || 'dave@veriquality.net';
+  const email2 = $('empEmail2') ? $('empEmail2').value.trim() : '';
   const phone = $('empPhone').value.trim();
+  const wa = $('empWhatsapp') ? $('empWhatsapp').value.trim() : '';
   const web = ($('empWeb').value.trim() || 'veriquality.net').replace(/^https?:\/\//i, '');
   const loc = $('empLoc').value.trim();
   if (currentScene === 'cold') {
     const showPs = $('coldShowPs') && $('coldShowPs').checked;
     const showOptOut = $('coldShowOptOut') && $('coldShowOptOut').checked;
     const holidayNote = $('coldHolidayNote') ? $('coldHolidayNote').value.trim() : '';
+    const cParts = [];
+    if (phone) cParts.push(`Mobile: ${phone}`);
+    if (wa) cParts.push(`WhatsApp: ${wa}`);
+    cParts.push(web);
     const lines = [
       `${name} | ${title}`,
       'Veriquality Inspection Service (Since 2010)',
       'Inspection Service · Factory Audit · Lab Test',
-      [phone, web].filter(Boolean).join(' | '),
+      cParts.join(' | '),
       'Quality Valued, Confidence Delivered.'
     ];
     if (holidayNote) lines.push('', holidayNote);
@@ -1130,10 +1176,16 @@ function buildPlainText() {
     if (showOptOut) lines.push("If independent QC isn't a priority right now, just let me know and I won't follow up.");
     return lines.join('\n');
   }
+  const fParts = [];
+  if (phone) fParts.push(`Mobile: ${phone}`);
+  if (wa) fParts.push(`WhatsApp: ${wa}`);
+  if (email) fParts.push(email);
+  if (email2) fParts.push(email2);
+  fParts.push(`https://${web}`);
   return [
     `${name} | ${title}`,
     'Veriquality Inspection Service',
-    [phone, email, `https://${web}`].filter(Boolean).join(' | '),
+    fParts.join(' | '),
     loc
   ].filter(Boolean).join('\n');
 }
@@ -1241,10 +1293,13 @@ function downloadHtml() {
     if (st && ['classic','compact','executive'].includes(st)) currentStyle = st;
     const bn = localStorage.getItem('vq_sig_banner_v1');
     if (bn && ['qc','port','none','xmas','cny_wish','cny_notice','natday_notice'].includes(bn)) currentBanner = bn;
-    ['empName','empTitle','empEmail','empPhone','empWechat','empWeb','quoteUrl','empLoc','empServices','coldHolidayNote'].forEach(k => {
+    ['empName','empTitle','empEmail','empEmail2','empPhone','empWhatsapp','empWechat','empWeb','quoteUrl','empLoc','empServices','coldHolidayNote'].forEach(k => {
       const v = localStorage.getItem('vq_sig_v3_' + k);
       if (v !== null && $(k)) $(k).value = v;
     });
+    if (localStorage.getItem('vq_sig_v3_empWhatsapp') === null && $('empPhone').value.trim()) {
+      $('empWhatsapp').value = $('empPhone').value.trim();
+    }
   } catch (e) {}
   selectColdStyle(currentColdStyle);
   selectBrand(currentBrand);
