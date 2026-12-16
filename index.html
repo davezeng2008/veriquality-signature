@@ -462,20 +462,38 @@
         </div>
 
         <div class="section-title">
-          <span>2. 选择底部专业视觉横幅（全员统一可点击）</span>
+          <span>2. 选择底部专业视觉横幅（日常 / 2027 节日 &amp; 放假通知）</span>
         </div>
-        <div class="style-grid">
+        <div class="style-grid" style="margin-bottom:8px;">
           <button type="button" id="btnBanQc" class="style-btn active" onclick="selectBanner('qc')">
             <span class="st-title">🔬 精密质检图</span>
-            <span class="st-desc">卡尺验货 · 推荐</span>
+            <span class="st-desc">卡尺验货 · 日常</span>
           </button>
           <button type="button" id="btnBanPort" class="style-btn" onclick="selectBanner('port')">
             <span class="st-title">🚢 港口货轮图</span>
-            <span class="st-desc">全球出口供应链</span>
+            <span class="st-desc">全球出口 · 日常</span>
           </button>
           <button type="button" id="btnBanNone" class="style-btn" onclick="selectBanner('none')">
             <span class="st-title">📄 无横幅图</span>
             <span class="st-desc">仅文字资质条</span>
+          </button>
+        </div>
+        <div class="style-grid" style="grid-template-columns:1fr 1fr; margin-bottom:16px;">
+          <button type="button" id="btnBanXmas" class="style-btn" onclick="selectBanner('xmas')">
+            <span class="st-title">🎄 圣诞 &amp; 2027 新年</span>
+            <span class="st-desc">节日祝福 · 假期照常接单</span>
+          </button>
+          <button type="button" id="btnBanCnyWish" class="style-btn" onclick="selectBanner('cny_wish')">
+            <span class="st-title">🧧 2027 春节祝福</span>
+            <span class="st-desc">丁未羊年 · 红灯笼高奢版</span>
+          </button>
+          <button type="button" id="btnBanCnyNotice" class="style-btn" onclick="selectBanner('cny_notice')">
+            <span class="st-title">🗓️ 2027 春节放假通知</span>
+            <span class="st-desc">Feb 5–13 休假 · 提前订检</span>
+          </button>
+          <button type="button" id="btnBanNatdayNotice" class="style-btn" onclick="selectBanner('natday_notice')">
+            <span class="st-title">🏮 2027 国庆放假通知</span>
+            <span class="st-desc">Oct 1–7 休假 · 其他国照常</span>
           </button>
         </div>
       </div>
@@ -497,6 +515,15 @@
         <div class="toggle-row" style="flex-direction:column; align-items:flex-start; gap:7px;">
           <label><input type="checkbox" id="coldShowPs" checked onchange="render()"> 附带冷开发钩子（P.S. 免费分享样板验货报告，提升回复率）</label>
           <label><input type="checkbox" id="coldShowOptOut" onchange="render()"> 附带礼貌退订提示（降低举报率，保护冷开发域名信誉）</label>
+        </div>
+        <div class="field">
+          <label>冷邮件 0 图放假提醒小字（选填，留空不显示）</label>
+          <input id="coldHolidayNote" type="text" value="" placeholder="留空不显示，或点下方一键填入 2027 春节/国庆放假提示" oninput="render()">
+        </div>
+        <div class="preset-row" style="margin-top:-4px;">
+          <button type="button" class="chip" onclick="setColdHoliday('Holiday Notice: Our China office will be closed Feb 5–13, 2027 for Chinese New Year (resuming Feb 14; other Asia teams remain open).')">🧧 2027 春节放假</button>
+          <button type="button" class="chip" onclick="setColdHoliday('Holiday Notice: Our China office will be closed Oct 1–7, 2027 for National Day (resuming Oct 8; other Asia teams remain open).')">🏮 2027 国庆放假</button>
+          <button type="button" class="chip" onclick="setColdHoliday('')">清空不显示</button>
         </div>
       </div>
 
@@ -688,11 +715,26 @@ function selectStyle(style) {
   render();
 }
 
+function setColdHoliday(txt) {
+  $('coldHolidayNote').value = txt;
+  render();
+}
+
 function selectBanner(ban) {
   currentBanner = ban;
-  $('btnBanQc').classList.toggle('active', ban === 'qc');
-  $('btnBanPort').classList.toggle('active', ban === 'port');
-  $('btnBanNone').classList.toggle('active', ban === 'none');
+  const map = {
+    qc: 'btnBanQc',
+    port: 'btnBanPort',
+    none: 'btnBanNone',
+    xmas: 'btnBanXmas',
+    cny_wish: 'btnBanCnyWish',
+    cny_notice: 'btnBanCnyNotice',
+    natday_notice: 'btnBanNatdayNotice'
+  };
+  Object.keys(map).forEach(k => {
+    const el = $(map[k]);
+    if (el) el.classList.toggle('active', ban === k);
+  });
   try { localStorage.setItem('vq_sig_banner_v1', ban); } catch (e) {}
   render();
 }
@@ -704,7 +746,7 @@ function setBgMode(mode) {
 }
 
 function saveFields() {
-  const keys = ['empName','empTitle','empEmail','empPhone','empWechat','empWeb','quoteUrl','empLoc','empServices'];
+  const keys = ['empName','empTitle','empEmail','empPhone','empWechat','empWeb','quoteUrl','empLoc','empServices','coldHolidayNote'];
   try {
     keys.forEach(k => localStorage.setItem('vq_sig_v3_' + k, $(k).value));
   } catch (e) {}
@@ -719,12 +761,29 @@ function getQuoteHref(web) {
 function buildBannerRow(forCopy, web, colspan) {
   if (currentBanner === 'none') return '';
   const suffix = (currentBrand === 'crimson') ? '' : '_official';
-  const file = (currentBanner === 'port' ? 'vq_sig_banner_port' : 'vq_sig_banner_qc') + suffix + '.jpg';
-  const src = (forCopy || IS_HOSTED) ? (PUBLIC_BASE + '/' + file + '?v=5') : file;
+  let file = '';
+  let alt = '';
+  if (currentBanner === 'xmas') {
+    file = 'vq_sig_banner_xmas.jpg';
+    alt = 'Season\'s Greetings from Veriquality — Merry Christmas & a Flawless 2027! Inspectors On Hand Throughout the Holidays.';
+  } else if (currentBanner === 'cny_wish') {
+    file = 'vq_sig_banner_cny_wish.jpg';
+    alt = 'Happy Chinese New Year 2027 (Year of the Goat) from Veriquality — Quality Valued, Confidence Delivered.';
+  } else if (currentBanner === 'cny_notice') {
+    file = 'vq_sig_banner_cny_notice.jpg';
+    alt = 'Chinese New Year 2027 Holiday Notice: Veriquality China Office Closed Feb 5–13, 2027 (Resuming Feb 14). Please book pre-CNY inspections early.';
+  } else if (currentBanner === 'natday_notice') {
+    file = 'vq_sig_banner_natday_notice.jpg';
+    alt = 'China National Day 2027 Holiday Notice: Veriquality China Office Closed Oct 1–7, 2027 (Resuming Oct 8; Other Asia Teams Open).';
+  } else if (currentBanner === 'port') {
+    file = 'vq_sig_banner_port' + suffix + '.jpg';
+    alt = 'Veriquality Since 2010 — Quality Valued, Confidence Delivered. Get a Quote for Inspection, Factory Audit & Lab Test Across Asia';
+  } else {
+    file = 'vq_sig_banner_qc' + suffix + '.jpg';
+    alt = 'Veriquality Asia-Wide QC Since 2010 — Quality Valued, Confidence Delivered. Get a Quote for Inspection Service, Factory Audit & Lab Test';
+  }
+  const src = (forCopy || IS_HOSTED) ? (PUBLIC_BASE + '/' + file + '?v=6') : file;
   const href = getQuoteHref(web);
-  const alt = currentBanner === 'port'
-    ? 'Veriquality Since 2010 — Quality Valued, Confidence Delivered. Get a Quote for Inspection, Factory Audit & Lab Test Across Asia'
-    : 'Veriquality Asia-Wide QC Since 2010 — Quality Valued, Confidence Delivered. Get a Quote for Inspection Service, Factory Audit & Lab Test';
   const cs = colspan > 1 ? ` colspan="${colspan}"` : '';
   return `
   <tr>
@@ -742,9 +801,9 @@ function buildColdSignatureHtml() {
   const phone = esc($('empPhone').value.trim());
   const webRaw = ($('empWeb').value.trim() || 'veriquality.net').replace(/^https?:\/\//i, '').replace(/\/$/, '');
   const web = esc(webRaw);
-  const loc = esc($('empLoc').value.trim());
   const showPs = $('coldShowPs') && $('coldShowPs').checked;
   const showOptOut = $('coldShowOptOut') && $('coldShowOptOut').checked;
+  const holidayNote = esc(($('coldHolidayNote') ? $('coldHolidayNote').value.trim() : ''));
   const useBlueTheme = (currentBrand !== 'crimson');
 
   const C_PRIMARY = useBlueTheme ? '#004098' : '#1a2233';
@@ -760,6 +819,7 @@ function buildColdSignatureHtml() {
       [phone, web].filter(Boolean).join(' | '),
       `<em>Quality Valued, Confidence Delivered.</em>`
     ];
+    if (holidayNote) lines.push('', `<span style="color:#b45309;">${holidayNote}</span>`);
     if (showPs) lines.push('', `P.S. Happy to share a sample inspection report upon request.`);
     if (showOptOut) lines.push(`<span style="color:#64748b; font-size:11.5px;">If QC isn't on your radar right now, just reply &ldquo;no&rdquo; and I won't follow up.</span>`);
     return `<div style="font-family:${F_SANS}; font-size:13px; line-height:19px; color:#222222;">${lines.join('<br>')}</div>`;
@@ -771,6 +831,9 @@ function buildColdSignatureHtml() {
     `<a href="https://${web}" style="color:${C_PRIMARY}; font-weight:600; text-decoration:none;">${web}</a>`
   ].filter(Boolean).join('&nbsp;&nbsp;&middot;&nbsp;&nbsp;');
 
+  const holidayBlock = holidayNote
+    ? `<div style="font-family:${F_SANS}; font-size:11.5px; line-height:17px; color:#9a3412; margin-top:9px; padding:5px 9px; background-color:#fff7ed; border-left:2px solid ${C_ACCENT}; max-width:500px;">${holidayNote}</div>`
+    : '';
   const psBlock = showPs
     ? `<div style="font-family:${F_SANS}; font-size:12px; line-height:18px; color:#334155; margin-top:10px;">P.S. Happy to share a recent sample inspection report if helpful.</div>`
     : '';
@@ -790,11 +853,11 @@ function buildColdSignatureHtml() {
     <span style="color:#94a3b8;">&nbsp;&middot;&nbsp;Since 2010</span>
   </div>
   <div style="font-size:11.5px; line-height:17px; color:#475569; margin-top:3px;">
-    Inspection Service &middot; Factory Audit &middot; Lab Test${loc ? '' : ''}
+    Inspection Service &middot; Factory Audit &middot; Lab Test
   </div>
   <div style="font-size:12px; line-height:18px; margin-top:3px;">${contactLine}</div>
   <div style="font-size:11px; line-height:16px; color:#64748b; font-style:italic; margin-top:3px;">Quality Valued, Confidence Delivered.</div>
-</div>${psBlock}${optOutBlock}`;
+</div>${holidayBlock}${psBlock}${optOutBlock}`;
 }
 
 function buildSignatureHtml(forCopy) {
@@ -1054,6 +1117,7 @@ function buildPlainText() {
   if (currentScene === 'cold') {
     const showPs = $('coldShowPs') && $('coldShowPs').checked;
     const showOptOut = $('coldShowOptOut') && $('coldShowOptOut').checked;
+    const holidayNote = $('coldHolidayNote') ? $('coldHolidayNote').value.trim() : '';
     const lines = [
       `${name} | ${title}`,
       'Veriquality Inspection Service (Since 2010)',
@@ -1061,6 +1125,7 @@ function buildPlainText() {
       [phone, web].filter(Boolean).join(' | '),
       'Quality Valued, Confidence Delivered.'
     ];
+    if (holidayNote) lines.push('', holidayNote);
     if (showPs) lines.push('', 'P.S. Happy to share a recent sample inspection report if helpful.');
     if (showOptOut) lines.push("If independent QC isn't a priority right now, just let me know and I won't follow up.");
     return lines.join('\n');
@@ -1175,10 +1240,10 @@ function downloadHtml() {
     const st = localStorage.getItem('vq_sig_style_v1');
     if (st && ['classic','compact','executive'].includes(st)) currentStyle = st;
     const bn = localStorage.getItem('vq_sig_banner_v1');
-    if (bn && ['qc','port','none'].includes(bn)) currentBanner = bn;
-    ['empName','empTitle','empEmail','empPhone','empWechat','empWeb','quoteUrl','empLoc','empServices'].forEach(k => {
+    if (bn && ['qc','port','none','xmas','cny_wish','cny_notice','natday_notice'].includes(bn)) currentBanner = bn;
+    ['empName','empTitle','empEmail','empPhone','empWechat','empWeb','quoteUrl','empLoc','empServices','coldHolidayNote'].forEach(k => {
       const v = localStorage.getItem('vq_sig_v3_' + k);
-      if (v !== null) $(k).value = v;
+      if (v !== null && $(k)) $(k).value = v;
     });
   } catch (e) {}
   selectColdStyle(currentColdStyle);
